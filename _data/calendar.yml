@@ -99,6 +99,11 @@ events:
     end: "15:00"
     location: "Littleton Middle School Gym, 55 Russell St., Littleton, MA 01460"
     url: "https://www.littletonma.org/Calendar.aspx?EID=6511"
+  - date: "2026-12-12"
+    title: "Andromeda Anomaly Scrimmage"
+    kind: scrimmage
+    location: "Ayer Shirley Regional High School, 141 Washington St., Ayer, MA 01432"
+    notes: "Doors open 8:00 AM"
   - date: "2026-12-20"
     title: "Qualifier: Ryken Robobowl"
     kind: competition
