@@ -1,0 +1,381 @@
+---
+layout: site
+title: "Judging Practice"
+kicker: "Resources"
+headline: "Judging <em>practice</em>"
+lede: "Press the button, answer out loud, then peek at talking points. Questions are from the FTC Judging Question Bank (25-26), plus a few extras."
+description: "Random FTC judging interview questions with talking points for Prime Symmetry 36563."
+---
+
+<style>
+.jq{max-width:860px}
+.jq-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px}
+.jq-bar select{background:var(--ink-2);color:var(--paper);border:1px solid var(--line);padding:9px 10px;font:inherit;font-size:15px}
+.jq-count{color:var(--muted);font-size:14px;margin-left:auto}
+.jq-card{background:rgba(244,244,238,.05);border-left:5px solid var(--gold);padding:22px 24px;min-height:160px}
+.jq-award{font:700 12px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.jq-q{font-size:clamp(22px,3vw,30px);line-height:1.3;margin:10px 0 8px;font-weight:700}
+.jq-fu{color:var(--muted);margin:6px 0 0;padding-left:20px}
+.jq-fu li{margin:3px 0}
+.jq-tips{margin-top:18px;border-left:5px solid var(--blue);background:rgba(68,108,227,.12);padding:14px 20px}
+.jq-tips h3{margin:0 0 6px;font:700 12px/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:#8fa8f5}
+.jq-tips ul{margin:0;padding-left:20px}
+.jq-tips li{margin:4px 0}
+.jq-note{color:var(--muted);font-size:13px;margin-top:22px}
+.jq-empty{color:var(--muted)}
+</style>
+
+<div class="wrap sec jq">
+  <div class="jq-bar">
+    <button class="ps-btn ps-btn-gold" id="jq-next" type="button">New question <span class="arrow" aria-hidden="true">&rarr;</span></button>
+    <button class="ps-btn ps-btn-blue" id="jq-show" type="button" disabled>Show talking points</button>
+    <select id="jq-award" aria-label="Award">
+      <option value="">All awards</option>
+    </select>
+    <span class="jq-count" id="jq-count"></span>
+  </div>
+
+  <div class="jq-card" aria-live="polite">
+    <div id="jq-body"><p class="jq-empty">Press <b>New question</b> to start. Answer out loud first, then check the talking points.</p></div>
+    <div class="jq-tips" id="jq-tips" hidden><h3>You could mention</h3><ul id="jq-tiplist"></ul></div>
+  </div>
+
+  <p class="jq-note">Talking points are prompts, not scripts. Say it in your own words, and use real examples from your notebook.
+  Items in [brackets] are for you to fill in. Judges won't ask about religion, politics, gender, disabilities or grades.</p>
+</div>
+
+<script>
+(function () {
+  // [award, question, follow-ups[], talking points[]]  -- follow-ups are the judges' own sub-questions from the bank
+  const Q = [
+  // ---------------- Think ----------------
+  ['Think', "Can you describe your team's brainstorming process?",
+    ['Did your team use any trade-off or cost/benefit analysis?', 'Did you settle on one design, or combine parts of several?', 'What methods were used to prove a design would work?'],
+    ['Sketch ideas in the engineering notebook before building (we did this for the intake)', 'Prototype the most promising idea, test it, then decide', 'Proving designs with data: Hive Shot Lab measures every shot from slow-motion video', 'Testing code in the Impulse 3D Simulator before the real robot']],
+  ['Think', 'How did your team improve your robot throughout the season?',
+    ['Did you iterate on a single design, or ever start over?', 'How did you decide a new design was needed?'],
+    ['Iterated: drive base, then intake, then shooter, turret, extractor arm', 'Shot data showed launch angle was the biggest source of misses, so that became the next fix', 'Flywheel control: feedforward + feedback, still tuning the spin-up']],
+  ['Think', 'Can you tell us an example of a lesson your team learned while working on your robot this season?',
+    ['What did your team do differently based on this?'],
+    ['Pinpoint pod offsets: one sign was backwards, the robot drifted; we checked the goBILDA docs and fixed it', 'Turret auto-aim slammed side to side behind the robot; now it holds still when the target is out of reach', 'Measure first: Hive Shot Lab told us the angle, not the speed, caused misses']],
+  ['Think', 'How did your team track accomplishments or challenges throughout the season?',
+    ['What was your biggest accomplishment?', 'What was your biggest challenge?'],
+    ['Meeting notes on our website for every meeting', 'Engineering notebook + portfolio', 'Code history on GitHub shows every change and who made it', 'Biggest accomplishment: [your pick]  ·  biggest challenge: [your pick]']],
+  ['Think', 'Did your team use a method to measure progress to their goals throughout the season?',
+    ['What method(s) did you use to track?', 'How did you decide whether you would meet your goals?'],
+    ['IN rate % from Hive Shot Lab (68% IN in our Nov 25 test, 133 shots)', 'Auto points per run in the simulator and on the field', 'Scrimmages as checkpoints: Bolts, Boos & Bots (Oct 25), Andromeda Anomaly (Dec 12)']],
+  ['Think', 'Did your team employ any analysis in making their design decisions?',
+    ['How did you approach this?'],
+    ['Shot analysis: speed vs angle, which one moves the ball more at the hive opening', 'Physics fit with air drag to get launch speed and angle', 'Gear ratio math for the turret (servo range x overdrive)']],
+  ['Think', 'How does your team define their Engineering process?',
+    ['Did the team find that it worked well?'],
+    ['Define the problem, brainstorm, sketch, prototype, test, measure, improve', 'Simulate first, then test on the robot', 'Write down what worked and what didn\'t (notebook, meeting notes)']],
+  ['Think', 'What did your team learn this season?',
+    ['How did your mentors contribute to your learning?'],
+    ['Java: every member finished the training lessons and quizzes, with mentor sign-off', 'Path planning with Pedro Pathing, odometry with the Pinpoint', 'Mentors: [examples], e.g. explaining PID, helping debug, reviewing code']],
+  ['Think', 'How did your team decide what aspects of their robot needed to be improved?',
+    ['What types of data did you use?'],
+    ['Slow-mo video data from Hive Shot Lab (speed, angle, IN/LOW/HIGH)', 'Driver feedback after practice and scrimmages', 'Telemetry: RPM, RPM error, robot position']],
+  // ---------------- Connect ----------------
+  ['Connect', 'How did your team set your goals and strategies for this season?',
+    ['Does your team have a learning plan?', 'Is your team meeting your goals?'],
+    ['Season plan and calendar on our website', 'Learning plan: Java training lessons + quizzes in our simulator', 'Goals: [robot goals], [outreach goals]']],
+  ['Connect', 'Does your team reach out to new STEM professionals?',
+    ['In what way(s)? Examples?'],
+    ['[Engineers / professionals you talked to]', 'Events where we met people: FLL Explore Expo, FTC Intro Showcase, Littleton Holiday Bazaar', 'Our simulator is in partnership with FRC 6328 Mechanical Advantage']],
+  ['Connect', 'Have any STEM professionals become a mentor for your team?',
+    ['Examples of skills learned from them?'],
+    ['[Mentor names / roles]', 'Skills: Java, control systems (PID / feedforward), CAD, data analysis', 'How they teach: questions first, then we decide']],
+  ['Connect', 'Did your team create a learning plan this season?',
+    ['How did you decide what was on the plan for each member?', 'If not, how did you decide what skills were needed?'],
+    ['Simulator course: lessons build up from driving to subsystems to autonomous', 'Each lesson has a quiz; signed-off results go in the portfolio', 'Rules quiz on our website, 90% to pass']],
+  ['Connect', 'What skills have your team learned by being a part of the team?',
+    ['What impact has learning this skill had?'],
+    ['Programming in Java, Git and GitHub', 'Building and wiring, CAD', 'Data analysis from video', 'Presenting and teamwork at outreach events']],
+  ['Connect', 'How does your team work with other FIRST teams in your area?',
+    ['How did you choose what to collaborate on?'],
+    ['Scrimmages: Bolts, Boos & Bots, Andromeda Anomaly', 'FLL Explore Expo and FTC Intro Showcase help younger teams', 'Our free tools (simulator, Hive Shot Lab) are open to every team']],
+  ['Connect', 'Has your team collaborated with FIRST teams outside your area online or virtually?',
+    ['What did you learn?'],
+    ['Simulator partnership with FRC 6328 Mechanical Advantage', 'Our simulator is free online, so any team can use it', 'Open-source code on GitHub']],
+  // ---------------- Reach ----------------
+  ['Reach', 'Does your team perform any type of community service or outreach?',
+    ['What activities introduce people to FIRST?', 'What are your objectives at these activities?'],
+    ['Backyard Bolton (Oct 17)', 'FLL Explore Expo (Nov 17) and FTC Intro Showcase (Nov 18)', 'Outreach & driver practice at Acton-Boxborough (Nov 20)', 'Littleton Holiday Bazaar (Dec 5)']],
+  ['Reach', "Who organizes your team or organization's outreach or community service activities?",
+    ['What planning tools did you use?'],
+    ['[Who organizes]', 'Team calendar on our website, with a subscribe link for phones', 'Meeting notes list what to bring and who does what']],
+  ['Reach', "What has resulted from your team's FIRST outreach activities?",
+    ['How did your outreach support the FIRST community?'],
+    ['[People reached, kids who tried driving the robot]', 'Showed FLL kids what FTC is, so they know what comes next', 'Free tools other teams can use']],
+  ['Reach', 'Has your team been able to successfully recruit anyone to participate in FIRST?',
+    ['Examples of people now involved?', 'What are their contributions?'],
+    ['[Names / numbers of new members or FLL kids]', 'FTC Intro Showcase was aimed at recruiting', 'New members learn fast with the simulator course']],
+  ['Reach', 'Do you consider your team to be an ambassador for FIRST?',
+    ['What do you do to be an ambassador?', 'What impact are you having?'],
+    ['Free Impulse 3D Simulator lets anyone code an FTC robot in a browser', 'Hive Shot Lab is free and open source', 'Outreach at community events']],
+  ['Reach', 'How do you market your team?',
+    ['How do you increase awareness of FIRST?', 'How do you add creativity to your marketing?'],
+    ['Team website, logo, team colors', 'Videos of Hive Shot Lab and the simulator', 'Showing the robot at community events']],
+  ['Reach', 'Has your team received any feedback on your marketing efforts?',
+    ['What did you change based on it?'],
+    ['[Feedback you got]', 'Website redesigns based on what people looked for', 'Made the simulator easier for beginners']],
+  ['Reach', 'How has your team raised the profile of FIRST with your efforts?',
+    ['Specific examples where your efforts had an impact?'],
+    ['Free tools used by other teams', 'Holiday Bazaar and Backyard Bolton: robot demos for families', '[Numbers / stories]']],
+  // ---------------- Sustain ----------------
+  ['Sustain', 'Does your team have a sustainability plan?',
+    ['What does it look like?'],
+    ['Everything written down so it survives graduation: website, meeting notes, simulator course', 'Parts inventory built from receipts', '[Funding plan]']],
+  ['Sustain', 'How does your team fundraise or raise funds for your activities?',
+    ['Do you have a budget?', 'How is it allocated, and who decides?'],
+    ['[Fundraisers, sponsors, grants]', 'Parts inventory shows spending by category and exports a spreadsheet for grant reports', '[Who approves spending]']],
+  ['Sustain', 'Does your team have a timeline for this season that aligns with your goals?',
+    [],
+    ['Team calendar: meetings, scrimmages, qualifiers (Ryken Robobowl Dec 20, Brookline Robo Rally 2 Jan 31)', 'Scrimmages set before qualifiers to test the robot', 'Weekly meeting plans']],
+  ['Sustain', 'How are responsibilities assigned and tracked over the course of a season?',
+    [],
+    ['Meeting notes list each group\'s tasks', 'GitHub shows who changed which code', '[Roles: build, code, drive, outreach, notebook]']],
+  ['Sustain', 'Do each of your team members have a specific role or sub-team?',
+    ['How are leadership roles defined each season?', 'How did you decide on roles?'],
+    ['[Your sub-teams and roles]', 'People try several areas, then pick what they like', 'Everyone learns Java basics through the course']],
+  ['Sustain', 'How do you ensure new or potential team members feel connected and engaged from the start?',
+    [],
+    ['The simulator course: new members drive and code a robot on day one, no hardware needed', 'Pair new members with experienced ones', 'Rules quiz so everyone knows the game']],
+  ['Sustain', 'How do you help grow team members into future leaders of the team?',
+    [],
+    ['Students lead pieces of work (e.g. students designed Hive Shot Lab and the auto playbook)', 'Teaching others at outreach events', '[Examples]']],
+  ['Sustain', 'How does your team balance short-term needs with long-term planning?',
+    [],
+    ['Short term: fix the robot before the next event', 'Long term: tools and documentation that help every future season', 'Calendar keeps both visible']],
+  ['Sustain', 'What gets in the way of your team doing its best work, apart from time?',
+    ['How do you respond?', 'How do you manage risks to the team dynamic?'],
+    ['Limited robot time, so we use the simulator to test code without the robot', 'Two people editing the same code: our simulator now warns before overwriting a teammate\'s changes', '[Your examples]']],
+  ['Sustain', "How does your team plan their season's efforts?",
+    ['How did you decide what goes in the plan?', 'What tools did you use?', 'How do you assign effort and track progress?'],
+    ['Calendar, meeting notes, GitHub', 'Plan around scrimmages and qualifiers', 'Track progress with shot data and auto scores']],
+  ['Sustain', 'Does your team have a plan to sustain finances without relying on one or a few large sources of income?',
+    ['How do you track success?', 'How is the plan communicated to members?'],
+    ['[Mix of sources: fundraisers, sponsors, grants]', 'Inventory + spending categories make reporting easy', '[How members hear about it]']],
+  // ---------------- Innovate ----------------
+  ['Innovate', 'How does your team brainstorm ideas?',
+    ['How did you decide which ideas to implement?'],
+    ['Sketch, discuss, vote, prototype', 'Try ideas in the simulator first', 'Use data to choose between options']],
+  ['Innovate', 'Walk us through the process your team used to come up with your design.',
+    ['Did your process change through the season? Why or why not?'],
+    ['Game analysis, then robot goals, then mechanisms', 'Prototype, test, iterate', 'Added more measuring later (Hive Shot Lab) because guessing wasn\'t enough']],
+  ['Innovate', "What were your team's overall goals and/or strategies for this season?",
+    [],
+    ['[Robot goals: e.g. reliable shooting, auto that tips the hive, park]', 'Learning goals: everyone codes', 'Outreach goals']],
+  ['Innovate', 'Is there an aspect of your robot that you consider unique or creative?',
+    [],
+    ['Turret that auto-aims at the hive cell using odometry', 'Flywheel shooter with feedforward + feedback speed control', 'Our own tools: simulator, Hive Shot Lab, auto playbook pages']],
+  ['Innovate', "How did your team evaluate your design to ensure that it met your team's goals?",
+    [],
+    ['Hive Shot Lab: IN / LOW / HIGH for every ball', 'Practice runs: count successful autos', 'Scrimmage results']],
+  ['Innovate', 'What criteria or process did your team use to determine the success of the design?',
+    [],
+    ['IN rate %, shot-to-shot spread (speed and angle)', 'Auto points and how many runs out of 10 work', 'Driver feedback']],
+  ['Innovate', "Which of your team's game objectives does your robot achieve?",
+    ['What tasks can it reliably score?', 'How did you test reliability?', 'Did you evaluate other factors?'],
+    ['[Leave start, shoot into the hive, tip it, park in the loading zone]', 'Reliability: runs that scored out of runs tried (on our playbook pages)', 'Shot data: 68% IN in the Nov 25 test']],
+  ['Innovate', 'How did your team capture what worked and what did not work with the robot?',
+    [],
+    ['Engineering notebook, meeting notes', 'Hive Shot Lab reports and CSV data', 'GitHub commit history with messages']],
+  ['Innovate', 'Did your team take any risks or unique approaches when building the robot this season?',
+    [],
+    ['Building our own simulator to code without the robot', 'Turret with limited rotation (±120°) plus auto-aim', 'Using AI coding assistants, with students making the decisions']],
+  ['Innovate', 'Can you tell us what evolution or iteration your robot features took this season?',
+    ['Did you use a process for deciding changes?'],
+    ['Flywheel: fixed power, then measured RPM, then feedforward + feedback', 'Auto: hand-written, then captured paths with per-leg speeds', 'Turret: manual D-pad, then auto-aim, then hold-when-out-of-reach']],
+  ['Innovate', '(Pit interview) Can you share any CAD drawings, sketches or photos that highlight your design evolution?',
+    [],
+    ['[Have notebook sketches and CAD ready on a laptop or printed]', 'Before/after photos', 'Hive Shot Lab charts']],
+  ['Innovate', 'What risks did your team identify with your design?',
+    ['What did you change because of them?', 'How did you know the risk was handled?', 'Trade-offs?', 'Unexpected failures?'],
+    ['Turret wires limit rotation, so we capped it at ±120°', 'Full-power flywheel kicks cause overshoot and shot scatter', 'Unexpected failure: turret flipping behind the robot, found and fixed in code']],
+  // ---------------- Control ----------------
+  ['Control', 'What sensors and hardware did your team use on your robot?',
+    ['What worked, what did not, and why?'],
+    ['goBILDA Pinpoint odometry computer with two dead-wheel pods', 'Flywheel motor encoder for RPM', 'Control Hub IMU for field-centric drive', 'Axon servo on the turret']],
+  ['Control', 'Can you talk about the code used on the robot?',
+    ['Libraries or outside resources?', 'Custom libraries or routines?'],
+    ['Java, FTC SDK, Pedro Pathing for autonomous paths', 'Our own subsystem framework: Robot.update() calls every subsystem each loop', 'Custom: AutoAim, flywheel speed controller, HOME reset', 'Auto hands its final position to TeleOp']],
+  ['Control', 'Which software solutions worked, which did not, and why?',
+    [],
+    ['Worked: Pedro Pathing + Pinpoint, accurate paths', 'Didn\'t: flywheel slamming to full power, overshoot made shots inconsistent', 'Didn\'t at first: auto-aim flipping when the target was behind; fixed']],
+  ['Control', 'How did your team capture their learnings with what worked and what did not work?',
+    [],
+    ['GitHub commits explain each fix', 'Simulator lessons updated when we found bugs, so the next students learn it', 'AI session transcripts of how we built tools']],
+  ['Control', 'What criteria or process did your team use to determine if a component is working or not working?',
+    [],
+    ['Telemetry on the Driver Hub: RPM, target, error, position', 'Test in the simulator, then on the robot', 'Measured data, e.g. drive out and back, check odometry returns to 0']],
+  ['Control', 'How does your robot know where it is on the field, control acquisition of scoring elements, and measure and control motor speed?',
+    ['Know where it is?', 'Control acquiring scoring elements in Auto/TeleOp?', 'Measure and control motor speed?'],
+    ['Position: Pinpoint odometry, start pose set in auto and handed to TeleOp; HOME reset button', 'Intake + feeder + extractor arm, on driver buttons and in auto actions', 'Speed: flywheel encoder RPM, feedforward (kV) + feedback (kP)']],
+  ['Control', 'What enhancements did your team program to assist the drivers during TeleOp?',
+    [],
+    ['Field-centric driving', 'Turret auto-aim at the hive cell, with stick trim', 'HOME reset: hold RB at a known spot to reset position', 'Flywheel holds a target RPM; stick trims it']],
+  ['Control', 'What were your team\'s design goals for the Auto period?',
+    [],
+    ['Leave the start, shoot preloads, tip the hive, park in the loading zone', 'Reliable over fancy', 'Playbook page for each auto to share with alliance partners']],
+  ['Control', 'What specific game tasks was your team trying to improve or solve with your control system?',
+    [],
+    ['Consistent shooting: flywheel speed control', 'Aiming without lining up the whole robot: turret auto-aim', 'Repeatable auto paths: Pedro Pathing + odometry']],
+  ['Control', "Describe the engineering process your team followed to develop your robot's most complex autonomous routine or control feature.",
+    ['Did it work well?', 'Biggest obstacle or failure?', 'How did you measure reliability?'],
+    ['Path Capture: drive in the simulator, drop poses, it writes Pedro Pathing Java', 'Add actions (shoot, intake) at button-press markers', 'Obstacle: [e.g. turning too slowly on slow legs]', 'Reliability: runs that scored out of runs tried']],
+  // ---------------- Design ----------------
+  ['Design', 'How did your team come up with the overall design of your robot?',
+    [],
+    ['Game analysis: what scores the most points', 'Looked at existing designs, then adapted', 'Prototype key mechanisms first (intake, shooter)']],
+  ['Design', 'How did your team balance competing factors in your design?',
+    [],
+    ['Size limit (18 in) vs. features', 'Flywheel mass: heavier is steadier but spins up slower', 'Turret range vs. wiring safety']],
+  ['Design', 'What game or design strategies did your team outline at the beginning of the season?',
+    ['How does your robot meet these?'],
+    ['[Your strategy: e.g. shoot from anywhere, reliable auto]', 'Turret means we can aim without turning the robot', 'Odometry for accurate autos']],
+  ['Design', "How does your team measure effectiveness in meeting your team goals for the robot's performance?",
+    [],
+    ['Hive Shot Lab IN rate and spread', 'Auto points per run', 'Cycle time in TeleOp practice']],
+  ['Design', 'What tools did your team use to brainstorm or evaluate different design elements for your robot?',
+    [],
+    ['Notebook sketches, CAD', 'Impulse 3D Simulator', 'Hive Shot Lab, spreadsheets']],
+  ['Design', "What process did your team use to determine if a specific design element helps meet your team's goals?",
+    [],
+    ['Test it alone, measure it, then test on the full robot', 'Compare before and after with data', 'Example: flywheel mass disks, compared by video']],
+  ['Design', 'How did your team document your goals?',
+    ['What planning did you do to make sure you would meet them?'],
+    ['Engineering notebook and portfolio', 'Meeting notes on our website', 'Calendar with checkpoints']],
+  ['Design', 'Did your team look at how components work together when designing your robot?',
+    ['Separately, or as a system/sub-systems?', 'How did that affect your design?'],
+    ['Sub-systems: drive, intake, feeder, flywheel, turret, extractor', 'In code, each is its own class; Robot.update() runs them together', 'Turret + odometry + flywheel work together for aiming']],
+  ['Design', 'Did you have to make any compromises on your design from your goals?',
+    ['If so, what did you do?'],
+    ['Turret limited to ±120° because of wiring', 'Launch angle came out steeper than designed (about 71° vs 63°)', '[Your example]']],
+  ['Design', 'How does your team balance functionality, simplicity, and reliability?',
+    [],
+    ['Reliable first: a simple auto that always works beats a fancy one', 'Keep code simple: one class per subsystem', 'Add features only when data shows a need']],
+  ['Design', 'What specific problem did your team encounter during your season that influenced the current design of your robot?',
+    [],
+    ['Shot inconsistency: launch angle spread was the main cause', 'Odometry drift from a wrong pod offset', '[Mechanical example]']],
+  ['Design', 'What did your team choose to optimize on the robot if you could not do everything?',
+    [],
+    ['Consistent scoring in the hive', 'Reliable auto', '[Your pick and why]']],
+  ['Design', "Did your team's solution originate from an existing design, or was it a completely novel concept?",
+    ['How did you turn the inspiration into a working design?', 'Did you have to change any goals?'],
+    ['Flywheel shooters: like a pitching machine', 'Turret aiming: like a tank turret', 'Our tools (simulator, shot tracker) are our own']],
+  // ---------------- Judges' Choice ----------------
+  ["Judges' Choice", 'Every team has challenges. How did your team successfully overcome the challenges you encountered this season?',
+    [],
+    ['[Pick one real story: problem, what we tried, what fixed it]', 'Example: field-centric drive seemed to "switch" near the wall; we found it was the turret flipping, and fixed it']],
+  ["Judges' Choice", 'How would your team describe your season and why?',
+    [],
+    ['[One word + why]', 'Lots of learning: Java, odometry, data', 'Lots of outreach']],
+  ["Judges' Choice", 'Tell us your story: how is your team making a difference through FIRST?',
+    [],
+    ['Free simulator: anyone can learn FTC coding in a browser', 'Free Hive Shot Lab for every team', 'Outreach to FLL kids and families']],
+  ["Judges' Choice", 'Can you give us a couple of examples of what it has meant to you to be on a FIRST team?',
+    [],
+    ['[Personal: a skill you learned, a moment you were proud of]', 'Something you didn\'t think you could do before']],
+  ["Judges' Choice", 'In what ways is your team unique?',
+    [],
+    ['We build our own tools: simulator, shot tracker, auto playbook', 'Students design the tools; AI helps write code', 'Data-driven shooter tuning']],
+  ["Judges' Choice", 'What is the one thing we did not ask about that you most want the judges to know?',
+    [],
+    ['[Prepare this one ahead of time!]', 'Good picks: Hive Shot Lab, the simulator, an outreach story']],
+  ["Judges' Choice", 'If you could select one achievement this season that you feel no other team has replicated, what would it be, and why does it represent your team?',
+    [],
+    ['Hive Shot Lab: we measure every shot from video', 'Our own FTC simulator with a full Java course', 'Why it fits us: we like to measure and share']],
+  ["Judges' Choice", 'Tell us about a significant non-robotics challenge your team faced this season, such as sustainability, logistics or funding.',
+    ['How did you overcome it?'],
+    ['[Funding, schedule, transport, space]', 'Limited robot time, solved with the simulator']],
+  ["Judges' Choice", 'Does your team have any individuals or subgroups who have a huge impact but do not fit a traditional team role?',
+    [],
+    ['[Data analysts, notebook keepers, website, outreach organizers]', 'People who film and process shot videos']],
+  ["Judges' Choice", 'Describe a major failure or setback your team experienced, and how it led to an unforeseen positive outcome.',
+    [],
+    ['A teammate\'s push overwrote a code fix; now our simulator warns before overwriting changes', 'Shots missing: led us to build Hive Shot Lab and learn to measure']],
+  ["Judges' Choice", '(New team) How did your team quickly bridge the knowledge gap to become competitive?',
+    [],
+    ['Simulator course: learn Java and drive a virtual robot before the real one exists', 'Lessons + quizzes with mentor sign-off', 'Scrimmages early to learn fast']],
+  ["Judges' Choice", "(Experienced team) How did your team's knowledge transfer lead to a part or subsystem completely built and owned by a new member?",
+    [],
+    ['[Example of a new member who owns a subsystem]', 'Simulator lessons let new members code a subsystem on their own']],
+  ["Judges' Choice", "Does your team have any process to make sure 'unseen' essential tasks (wiring, safety, sponsor communication) are valued, documented and part of your plan?",
+    ['What does that look like?'],
+    ['Parts inventory from receipts', 'Meeting notes list tasks', '[Wiring / safety checklists]']],
+  ["Judges' Choice", 'How did your team come together?',
+    ['Did you know each other before being on the same team?'],
+    ['[Your story]', 'Bolton Robotics, team 36563 Prime Symmetry']],
+  // ---------------- Extras (not in the official bank) ----------------
+  ['Extra', 'Walk us through your autonomous routine.',
+    [],
+    ['Start position, then what it does step by step', 'Points it scores and how reliable it is', 'Show the playbook page with the field map and Driver Hub file name']],
+  ['Extra', 'How do you work with alliance partners at a match?',
+    [],
+    ['Bring our auto playbook pages: start spot, path, end spot, points', 'Agree who goes where so autos don\'t collide', 'Share what we need them to avoid']],
+  ['Extra', 'How do you test code before putting it on the robot?',
+    [],
+    ['Impulse 3D Simulator runs our real Java in a browser', 'Same code deploys to the Control Hub', 'Then test on the real robot and compare']],
+  ['Extra', 'How did you learn Java?',
+    [],
+    ['Simulator course: each lesson adds a piece of the robot (drive, intake, flywheel, turret, auto)', 'A quiz after each lesson', 'Mentor sign-off goes in our portfolio']],
+  ['Extra', 'How does your shooter work, and how do you know it is accurate?',
+    [],
+    ['Flywheel: motor + 72 mm wheel with mass disks', 'Speed control: feedforward + feedback using the encoder', 'Hive Shot Lab: about 19 ft/s, 68% IN, angle spread is our next fix']],
+  ['Extra', 'What is Hive Shot Lab?',
+    [],
+    ['Our app: film shots in slow motion, it tracks each ball', 'AprilTag sets the scale', 'Gives launch speed, angle and IN / LOW / HIGH; free for every team']],
+  ['Extra', 'How does your turret aim?',
+    [],
+    ['Odometry tells us where we are; atan2 gives the angle to the hive cell', 'Subtract the robot heading = turret angle', 'If it can\'t reach (target behind), it holds still instead of flipping']],
+  ['Extra', 'How do you use AI in your work?',
+    [],
+    ['As a coding assistant: we describe what we want, it asks questions, we decide', 'We test everything it writes', 'We keep transcripts of how we built tools']],
+  ['Extra', 'How do you manage your code as a team?',
+    [],
+    ['GitHub, each person works on a branch', 'Commit messages explain changes', 'Simulator warns before overwriting someone else\'s changes']],
+  ['Extra', 'What would you do differently if you started the season again?',
+    [],
+    ['[Your honest answer]', 'Start measuring shots earlier', 'Plan the turret wiring for more range']],
+  ['Extra', "What's your role on the team, and what part of the robot are you proudest of?",
+    [],
+    ['[Your role]', '[One thing you built or coded, and why it was hard]']],
+  ['Extra', 'How do your drivers practice?',
+    [],
+    ['Driver practice sessions (e.g. Acton-Boxborough, Nov 20)', 'Simulator: drive the same code with a gamepad', 'Scrimmages']],
+  ['Extra', 'What does your team do at competitions besides play matches?',
+    [],
+    ['Pit: show our notebook, data and tools', 'Scout and talk to alliance partners with our playbook', 'Help other teams']],
+  ['Extra', 'How does data change your decisions?',
+    [],
+    ['Example: we thought speed caused misses; data showed angle', 'Burst data showed later balls leave faster: flywheel overshoot', 'Now we fix what the data says first']],
+  ];
+
+  const sel = document.getElementById('jq-award'), body = document.getElementById('jq-body'), tips = document.getElementById('jq-tips'),
+        tipList = document.getElementById('jq-tiplist'), showBtn = document.getElementById('jq-show'), count = document.getElementById('jq-count');
+  const awards = [...new Set(Q.map(q => q[0]))];
+  for (const a of awards) { const o = document.createElement('option'); o.value = a; o.textContent = a === 'Extra' ? 'Extras (ours)' : a + ' Award'; sel.appendChild(o); }
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let deck = [], asked = 0;
+  const pool = () => Q.filter(q => !sel.value || q[0] === sel.value);
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const reset = () => { deck = shuffle(pool().slice()); asked = 0; updateCount(); };
+  const updateCount = () => { count.textContent = asked ? asked + ' of ' + pool().length + ' asked' : pool().length + ' questions'; };
+  function next() {
+    if (!deck.length) reset();   // every question once before any repeats
+    const [award, q, fu, tp] = deck.pop(); asked++;
+    body.innerHTML = '<div class="jq-award">' + esc(award === 'Extra' ? 'Extra question' : award + ' Award') + '</div>'
+      + '<p class="jq-q">' + esc(q) + '</p>'
+      + (fu.length ? '<ul class="jq-fu">' + fu.map(f => '<li>' + esc(f) + '</li>').join('') + '</ul>' : '');
+    tipList.innerHTML = tp.map(t => '<li>' + esc(t) + '</li>').join('');
+    tips.hidden = true; showBtn.disabled = false; showBtn.textContent = 'Show talking points';
+    updateCount();
+  }
+  document.getElementById('jq-next').addEventListener('click', next);
+  showBtn.addEventListener('click', () => { tips.hidden = !tips.hidden; showBtn.textContent = tips.hidden ? 'Show talking points' : 'Hide talking points'; });
+  sel.addEventListener('change', () => { reset(); next(); });
+  reset();
+})();
+</script>
