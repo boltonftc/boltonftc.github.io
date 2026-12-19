@@ -32,6 +32,7 @@ EXCLUDED_SKUS = {
     "5203-2402-0001",  # motor
     "5203-2402-0005",  # motor
     "5203-2402-0019",  # motor
+    "5203-2402-0014",  # motor (13.7:1, 435 RPM)
     "2000-0025-0004",  # servo
     "2000-0025-0002",  # servo
     "3217-0001-2501",  # servoblock
@@ -54,6 +55,31 @@ EXCLUDED_NAME_KEYS = {
     "6vservopowerinjector6channel815vinput",   # 3125-0001-0001
     "4barodometrypack2pods1pinpointcomputer",  # 3203-3110-0002
 }
+
+
+# Image-only receipt PDFs have no extractable text, so their line items are transcribed here
+# by hand, keyed by filename minus the buyer token (gobilda_<buyer>_39p67_120126.pdf -> gobilda_39p67_120126.pdf):
+# key -> (printed Subtotal, [(qty, sku, name, line_total), ...]).
+# reconcile() fails on any image-only goBILDA receipt that is missing from this table.
+TRANSCRIBED_RECEIPTS: dict[str, tuple[float, list[tuple[int, str, str, float]]]] = {
+    "gobilda_39p67_120126.pdf": (27.68, [
+        (2, "1501-0006-0300", "1501 Series M4 x 0.7mm Standoff (6mm OD, 30mm Length) - 4 Pack", 6.14),
+        (2, "1502-0006-0080", "1502 Series 4mm ID Spacer (6mm OD, 8mm Length) - 4 Pack", 3.22),
+        (2, "1502-0006-0100", "1502 Series 4mm ID Spacer (6mm OD, 10mm Length) - 4 Pack", 3.44),
+        (2, "1502-0006-0060", "1502 Series 4mm ID Spacer (6mm OD, 6mm Length) - 4 Pack", 2.98),
+        (2, "1502-0006-0120", "1502 Series 4mm ID Spacer (6mm OD, 12mm Length) - 4 Pack", 3.66),
+        (1, "1121-0008-0216", "1121 Series Low-Side U-Channel (8 Hole, 216mm Length)", 8.24),
+    ]),
+    "gobilda_298p21_121026.pdf": (286.22, [
+        (1, "5203-2402-0019", "5203 Series Yellow Jacket Planetary Gear Motor (19.2:1 Ratio, 24mm Length 8mm REX® Shaft, 312 RPM, 3.3 - 5V Encoder)", 41.24),
+        (1, "3203-3110-0002", "4-Bar Odometry Pack (2 Pods, 1 Pinpoint Computer)", 209.99),
+        (1, "3103-0005-0001", "Floodgate Power Switch (XT30, Current Sensing)", 34.99),
+    ]),
+}
+
+
+def receipt_key(pdf_name: str) -> str:
+    return re.sub(r"^([a-z]+)_[a-z]+_", r"\1_", pdf_name)
 
 
 def norm_name(text: str) -> str:
@@ -88,7 +114,7 @@ class ItemAgg:
 
 
 def parse_receipt_date(pdf_name: str) -> datetime | None:
-    # filenames like gobilda_kevin_89p79_052126.pdf
+    # filenames like gobilda_<buyer>_89p79_052126.pdf
     m = re.search(r"_(\d{6})\.pdf$", pdf_name)
     if not m:
         return None
@@ -103,6 +129,8 @@ def load_lines(pdf_path: Path) -> list[str]:
 
 def parse_gobilda_items(pdf_path: Path) -> list[tuple[int, str, str, float]]:
     """Return list of (qty, sku, name, line_total). sku may be ''."""
+    if receipt_key(pdf_path.name) in TRANSCRIBED_RECEIPTS:
+        return list(TRANSCRIBED_RECEIPTS[receipt_key(pdf_path.name)][1])
     lines = load_lines(pdf_path)
     items: list[tuple[int, str, str, float]] = []
 
@@ -200,6 +228,31 @@ def parse_gobilda_items(pdf_path: Path) -> list[tuple[int, str, str, float]]:
             items.append((qty, "", name, total))
             i += 1
             continue
+
+        # Pattern C2: same order-summary layout, but the name wraps onto following lines and
+        # the price ends the last one, e.g. "2 x XT30 Extension (FH-MC to MH-FC," / "600mm Length)" / "$8.24".
+        m3b = re.match(r"^(\d+)\s+x\s+(.+)$", ln)
+        if m3b:
+            name_parts = [m3b.group(2)]
+            j = i + 1
+            total = None
+            while j < len(lines) and j <= i + 4:
+                cur = lines[j]
+                if re.match(r"^\d+\s+x\s+", cur) or cur.startswith(("Subtotal", "Shipping", "Tax", "Total")):
+                    break
+                pm = re.match(r"^(.*?)\s*\$([0-9,]+\.\d{2})$", cur)
+                if pm:
+                    if pm.group(1):
+                        name_parts.append(pm.group(1))
+                    total = float(pm.group(2).replace(",", ""))
+                    break
+                name_parts.append(cur)
+                j += 1
+            if total is not None:
+                name = re.sub(r"\s+", " ", " ".join(name_parts)).strip()
+                items.append((int(m3b.group(1)), "", name, total))
+                i = j + 1
+                continue
 
         # Pattern D: order-page printout where unit price and qty are fused, then the name,
         # then "SKU: ..." on its own line, e.g. "$2.244 × 3.5mm Bullet Extension" = $2.24 x 4.
@@ -307,6 +360,12 @@ def reconcile(misc_total: float, curated_total: float) -> bool:
                 if amt:
                     subs.append(float(amt[1:].replace(",", "")))
         printed = max(subs) if subs else None
+        if receipt_key(pdf.name) in TRANSCRIBED_RECEIPTS:
+            printed = TRANSCRIBED_RECEIPTS[receipt_key(pdf.name)][0]
+        elif not lines:
+            ok = False
+            print(f"  [FAIL] {pdf.name}: image-only PDF with no text; transcribe it into TRANSCRIBED_RECEIPTS")
+            continue
         if printed is not None and abs(captured - printed) > 0.01:
             ok = False
             print(f"  [FAIL] {pdf.name}: parsed {money(captured)} vs printed Subtotal "
